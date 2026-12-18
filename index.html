@@ -63,6 +63,24 @@
   .notice{display:none;margin-top:12px;border:1px solid var(--warn);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--warn) 8%,var(--panel));font-size:14px}
   .notice.show{display:block}
 
+  /* reception monitor */
+  .rx{margin-top:14px}
+  .rx.rx-wait{border-color:var(--warn)}
+  .rx.rx-on{border-color:var(--good)}
+  .rx-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .rx-head h2{margin:0}
+  .rx-main{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;margin-top:10px}
+  .rx-count{font-family:var(--mono);font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.1}
+  .rx-count .unit{font-size:16px;color:var(--sub);font-weight:400}
+  .rx-state{font-weight:700;font-size:15px}
+  .rx-state.wait{color:var(--warn)} .rx-state.on{color:var(--good)}
+  .rx-last{font-family:var(--mono);font-size:13.5px;margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all}
+  .rx-ports{font-family:var(--mono);font-size:12.5px;color:var(--sub);margin-top:8px;word-break:break-all}
+  .rx-hint{display:none;margin-top:10px;font-size:13.5px}
+  .rx-hint.show{display:block}
+  .rx-hint ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;color:var(--sub)}
+  .rx-note{font-size:12.5px;color:var(--sub);margin-top:8px}
+
   /* diagnostics */
   .diag{margin-top:14px}
   .diag-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
@@ -200,6 +218,28 @@
     </div>
   </section>
 
+  <section class="panel rx" id="rxPanel" aria-label="実機メッセージ受信モニタ">
+    <div class="rx-head">
+      <h2>実機メッセージ受信モニタ</h2>
+      <div class="rx-state" id="rxState">未接続</div>
+    </div>
+    <div class="rx-main">
+      <div class="rx-count"><span id="rxCount">0</span><span class="unit"> 件（実機から受信）</span></div>
+    </div>
+    <div class="rx-last" id="rxLast">最後に受信した生メッセージ：まだ実機から1件も受信していません。</div>
+    <div class="rx-ports" id="rxPorts">監視中の入力ポート：なし（接続すると、見つかった全ての入力ポートを監視します）</div>
+    <div class="rx-hint" id="rxHint">
+      <b>接続済みなのに 0 件のままの場合</b>、信号がブラウザまで届いていません。鍵盤だけでなくジョイスティックとサステインボタンも試したうえで、次を確認してください。
+      <ul>
+        <li>microKEY 本体の OCTAVE ボタンのランプが点灯しているか（電源が入っているか）。USB ハブを介さず直結し、別の USB ポート・ケーブルも試す。</li>
+        <li>macOS の「Audio MIDI 設定」→ ウインドウ →「MIDI スタジオを表示」で microKEY を選び、MIDI 信号のテストで OS 側に信号が来ているか確認する。来ていなければ機器・ケーブル側の問題です。</li>
+        <li>DAW など他の MIDI アプリや、別の MIDI テスターのタブ／このページの別タブが開いていれば閉じる。このタブを前面・フォーカス状態にして「再スキャン（再接続）」を押す。</li>
+        <li>それでも 0 件なら USB を抜き差しし、監視中ポート一覧に再表示されるか見る。改善しなければ Chrome を再起動して再接続する。</li>
+      </ul>
+    </div>
+    <div class="rx-note">このカウンタは実機ポートから届いたメッセージだけを数えます（「表示テスト（疑似信号）」では増えません）。デバイス名・チャンネル・メッセージ種別によるフィルタは無く、届いた生バイト列は無条件にここへ表示され、受信ログにも残ります。</div>
+  </section>
+
   <section class="panel diag" aria-label="許可ポップアップ診断">
     <div class="diag-head">
       <h2>許可ポップアップ診断</h2>
@@ -323,7 +363,8 @@
           <li>許可ポップアップは画面中央ではなく、アドレスバー付近に出ることがあります。別ウィンドウの裏に隠れていないか、Chrome のウィンドウが前面・フォーカス状態かも確認してください。</li>
           <li>埋め込み表示（iframe）では、埋め込み側の許可ポリシーで MIDI が止められることがあります。その場合はこのページを Chrome で直接開いてください。切り分けは上の「許可ポップアップ診断」パネルでできます。失敗理由はエラー詳細と診断パネルの「直近の接続試行」に残ります。</li>
           <li>それでも出ない場合は、シークレットウィンドウや別の Chrome プロフィールで開いてみてください。管理対象の Chrome（組織のポリシー）では MIDI が一律にブロックされていることがあります。</li>
-          <li>microKEY の USB ケーブルを抜き差しすると、一覧が自動で更新されます。反応しないときは別の USB ポートも試してください。</li>
+          <li>microKEY の USB ケーブルを抜き差しすると、一覧が自動で更新され、受信監視も自動で付け直されます。反応しないときは別の USB ポートも試してください。</li>
+          <li><b>「接続中」と出るのに鍵盤に反応しない場合</b>は、上の「実機メッセージ受信モニタ」を見てください。0 件のままなら信号自体がブラウザに届いていません（このページは全入力ポートを監視し、名前・チャンネルで弾くことはありません）。鍵盤だけでなくジョイスティック／サステインも試し、microKEY の OCTAVE ランプ点灯、USB 直結（ハブなし）、「Audio MIDI 設定」の MIDI スタジオでの信号テスト、他の MIDI アプリや別タブを閉じること、このタブを前面にして「再スキャン（再接続）」を押すことを順に確認してください。カウンタが増えれば受信経路は正常で、鍵盤表示・ログも連動します。</li>
           <li>「発音：ON」にすると WebAudio で簡易的に音が鳴ります（初期 OFF・音量控えめ）。音が出ない場合は Mac の出力先と音量を確認してください。</li>
         </ul>
       </section>
@@ -665,6 +706,57 @@
   var logPaused = false;
   var velMin = null, velMax = null;
   var pitchClassNotes = {}; // pc -> {note:true}
+  /* real-device reception monitor (demo signals never touch these) */
+  var realCount = 0;
+  var lastRaw = null; // {time, hex, portName, byteLength}
+  var connectedAt = null;
+  var portHandlers = {}; // input port id -> {port, handler, count, opening}
+
+  function renderRx(){
+    $("rxCount").textContent = String(realCount);
+    $("rxLast").textContent = lastRaw
+      ? "最後に受信した生メッセージ：" + lastRaw.hex + "（" + lastRaw.byteLength + " バイト）／ ポート: " +
+        lastRaw.portName + " ／ 時刻: " + lastRaw.time
+      : "最後に受信した生メッセージ：まだ実機から1件も受信していません。";
+    var ids = Object.keys(portHandlers);
+    $("rxPorts").textContent = ids.length
+      ? "監視中の入力ポート（全て onmidimessage 設定済み）：" + ids.map(function(id){
+          var r = portHandlers[id];
+          return (r.port.name || "(名称なし)") + " [state: " + r.port.state +
+            " / connection: " + r.port.connection + " / 受信 " + r.count + " 件]";
+        }).join("　")
+      : "監視中の入力ポート：なし（接続すると、見つかった全ての入力ポートを監視します）";
+    var panel = $("rxPanel"), state = $("rxState"), hint = $("rxHint");
+    if (!midiAccess) {
+      panel.className = "panel rx";
+      state.className = "rx-state";
+      state.textContent = "未接続";
+      hint.className = "rx-hint";
+    } else if (realCount === 0) {
+      var secs = connectedAt ? Math.max(0, Math.floor((Date.now() - connectedAt) / 1000)) : 0;
+      panel.className = "panel rx rx-wait";
+      state.className = "rx-state wait";
+      state.textContent = "接続済み・受信待ち（接続から " + secs + " 秒、まだ 0 件）";
+      hint.className = "rx-hint show";
+    } else {
+      panel.className = "panel rx rx-on";
+      state.className = "rx-state on";
+      state.textContent = "受信中（最終受信 " + (lastRaw ? lastRaw.time : "—") + "）";
+      hint.className = "rx-hint";
+    }
+  }
+  // 1秒ごとに受信待ち経過時間を更新し、2秒ごとに未バインド／閉じたポートが無いか点検する
+  setInterval(function(){ if (midiAccess) renderRx(); }, 1000);
+  setInterval(function(){
+    if (!midiAccess) return;
+    var needsBind = false;
+    midiAccess.inputs.forEach(function(port){
+      var rec = portHandlers[port.id];
+      if (!rec || rec.port !== port || port.onmidimessage !== rec.handler) needsBind = true;
+      if (port.state === "connected" && port.connection === "closed") needsBind = true;
+    });
+    if (needsBind) bindInputs();
+  }, 2000);
 
   /* ---------- WebAudio (optional, default OFF) ---------- */
   var audio = { on:false, ctx:null, master:null, voices:{}, pending:{} };
@@ -774,10 +866,10 @@
   }
 
   /* ---------- log ---------- */
+  var pausedRows = []; // 一時停止中に届いた行（再開時にまとめて表示する）
   function addLog(time, kind, kindClass, text, source){
     logLines.push("[" + time + "] " + kind + " " + text + (source ? "  <" + source + ">" : ""));
     if (logLines.length > 1000) logLines.splice(0, logLines.length - 1000);
-    if (logPaused) return;
     var log = $("log");
     var empty = log.querySelector(".log-empty");
     if (empty) empty.remove();
@@ -791,17 +883,31 @@
       var s = document.createElement("span"); s.className = "src"; s.textContent = "<" + source + ">";
       row.appendChild(s);
     }
+    if (logPaused) { // 表示だけ止める。記録と受信カウンタは止めない
+      pausedRows.push(row);
+      if (pausedRows.length > 400) pausedRows.splice(0, pausedRows.length - 400);
+      return;
+    }
     log.insertBefore(row, log.firstChild); // 新しい順
     while (log.children.length > 400) log.removeChild(log.lastChild);
   }
   $("clearBtn").addEventListener("click", function(){
     logLines = [];
+    pausedRows = [];
     $("log").innerHTML = '<div class="log-empty">ログをクリアしました。</div>';
   });
   $("pauseBtn").addEventListener("click", function(){
     logPaused = !logPaused;
     this.setAttribute("aria-pressed", String(logPaused));
-    this.textContent = logPaused ? "再開" : "一時停止";
+    this.textContent = logPaused ? "再開（一時停止中）" : "一時停止";
+    if (!logPaused && pausedRows.length) {
+      var log = $("log");
+      var empty = log.querySelector(".log-empty");
+      if (empty) empty.remove();
+      pausedRows.forEach(function(row){ log.insertBefore(row, log.firstChild); });
+      pausedRows = [];
+      while (log.children.length > 400) log.removeChild(log.lastChild);
+    }
   });
   $("copyBtn").addEventListener("click", function(){
     var btn = this;
@@ -957,8 +1063,14 @@
         b2.textContent = "connection: " + p.connection;
         head.appendChild(nm); head.appendChild(b1); head.appendChild(b2);
         var dl = document.createElement("dl");
-        [["manufacturer", p.manufacturer], ["state", p.state],
-         ["connection", p.connection], ["id", p.id]].forEach(function(row){
+        var rows = [["manufacturer", p.manufacturer], ["state", p.state],
+         ["connection", p.connection], ["id", p.id]];
+        if (p.type === "in") {
+          var rec = portHandlers[p.id];
+          rows.push(["受信監視", rec && rec.port.onmidimessage === rec.handler ? "onmidimessage 設定済み" : "未設定"]);
+          rows.push(["受信メッセージ数", String(rec ? rec.count : 0) + " 件"]);
+        }
+        rows.forEach(function(row){
           var dt = document.createElement("dt"); dt.textContent = row[0];
           var dd = document.createElement("dd"); dd.textContent = row[1];
           dl.appendChild(dt); dl.appendChild(dd);
@@ -981,19 +1093,82 @@
       }
     }
   }
+  /* 実機ポートから届いたメッセージは、名前・チャンネル・種別で一切弾かず、
+     まず生バイト列として数えて常時表示し、その後でデコード表示する。
+     デコードで例外が出ても生バイト列とエラーがログに残る。 */
+  function onRealMessage(port, ev){
+    var bytes = ev && ev.data ? Array.prototype.slice.call(ev.data) : [];
+    realCount++;
+    var rec = portHandlers[port.id];
+    if (rec && rec.port === port) rec.count++;
+    lastRaw = {
+      time: nowTime(),
+      hex: bytes.length ? hexBytes(bytes) : "(空のメッセージ)",
+      portName: port.name || "(名称なし)",
+      byteLength: bytes.length
+    };
+    renderRx();
+    try {
+      handleMessage(bytes, port.name || "入力デバイス");
+    } catch (err) {
+      addLog(lastRaw.time, "Raw", "sys",
+        "生バイト列 " + lastRaw.hex + "（デコード表示でエラー: " +
+        (err && err.name ? err.name : "不明") + " — " + (err && err.message ? err.message : String(err)) + "）",
+        port.name || "入力デバイス");
+    }
+  }
   function bindInputs(){
     if (!midiAccess) return;
     midiAccess.inputs.forEach(function(port){
       rememberPort("in", port);
-      port.onmidimessage = function(ev){
-        handleMessage(Array.prototype.slice.call(ev.data), port.name || "入力デバイス");
-      };
-      if (port.connection !== "open" && port.open) {
-        port.open().then(function(){ rememberPort("in", port); renderDevices(); }, function(){});
+      var rec = portHandlers[port.id];
+      var isNewPortObject = !rec || rec.port !== port;
+      if (isNewPortObject) {
+        rec = {
+          port: port,
+          count: rec ? rec.count : 0,
+          opening: false,
+          handler: function(ev){ onRealMessage(port, ev); }
+        };
+        portHandlers[port.id] = rec;
+      }
+      // 毎回付け直す（同じ関数なので二重登録にはならない）。
+      // statechange で後から現れたポート・再接続したポートにもここで付く。
+      port.onmidimessage = rec.handler;
+      port.onstatechange = function(){ bindInputs(); };
+      if (isNewPortObject) {
+        addLog(nowTime(), "Device", "sys",
+          "受信監視を開始: " + (port.name || "(名称なし)") +
+          " ／ state: " + port.state + " ／ connection: " + port.connection +
+          "（onmidimessage 設定済み）", "入力");
+      }
+      // 明示的に open() する（onmidimessage 設定時の暗黙 open に頼らない）
+      if (port.state === "connected" && port.connection === "closed" && port.open && !rec.opening &&
+          (rec.openFailCount || 0) < 3) {
+        rec.opening = true;
+        var openPromise;
+        try { openPromise = port.open(); } catch (e) { openPromise = null; rec.opening = false; }
+        if (openPromise && typeof openPromise.then === "function") {
+          openPromise.then(function(){
+            rec.opening = false;
+            rememberPort("in", port);
+            addLog(nowTime(), "Device", "sys",
+              "open() 完了: " + (port.name || "(名称なし)") + " ／ connection: " + port.connection, "入力");
+            renderDevices(); renderRx();
+          }, function(err){
+            rec.opening = false;
+            rec.openFailCount = (rec.openFailCount || 0) + 1;
+            addLog(nowTime(), "Device", "sys",
+              "open() 失敗: " + (port.name || "(名称なし)") + " ／ " +
+              (err && err.name ? err.name : "不明") + " — " + (err && err.message ? err.message : String(err || "")), "入力");
+            renderDevices(); renderRx();
+          });
+        }
       }
     });
     midiAccess.outputs.forEach(function(port){ rememberPort("out", port); });
     renderDevices();
+    renderRx();
   }
 
   /* ---------- connect ---------- */
@@ -1068,8 +1243,10 @@
           type === "in" ? "入力" : "出力");
         bindInputs();
       };
-      bindInputs();
+      connectedAt = Date.now();
       addLog(nowTime(), "Device", "sys", "MIDIアクセスを取得しました（sysex: false）", "");
+      bindInputs();
+      renderRx();
     }, function(err){
       btn.disabled = false;
       btn.textContent = "MIDIに接続";
@@ -1101,6 +1278,7 @@
   });
 
   renderActiveNotes();
+  renderRx();
 })();
 </script>
 </body>
